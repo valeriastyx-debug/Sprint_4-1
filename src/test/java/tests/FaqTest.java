@@ -1,5 +1,6 @@
 package tests;
 
+import org.junit.Assert;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -7,9 +8,6 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.openqa.selenium.WebDriver;
 import pageobjects.MainPage;
-
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 
 @RunWith(Parameterized.class)
 public class FaqTest {
@@ -39,11 +37,8 @@ public class FaqTest {
 
     @Before
     public void setup() {
-
         io.github.bonigarcia.wdm.WebDriverManager.chromedriver().setup();
-
         org.openqa.selenium.chrome.ChromeOptions options = new org.openqa.selenium.chrome.ChromeOptions();
-
         options.addArguments("--disable-web-security");
         options.addArguments("--allow-running-insecure-content");
 
@@ -52,26 +47,19 @@ public class FaqTest {
         driver.get("https://qa-scooter.praktikum-services.ru/");
     }
 
-
     @Test
     public void checkFaqAnswersText() {
         MainPage mainPage = new MainPage(driver);
         mainPage.acceptCookies();
         mainPage.scrollToFAQ();
-
         mainPage.clickQuestion(index);
 
         String actualAnswer = mainPage.getAnswerText(index);
 
-        String cleanExpected = expectedAnswer.replaceAll("[—–-]", "").substring(0, 15);
-        String cleanActual = actualAnswer.replaceAll("[—–-]", "");
+        String normalizedActual = actualAnswer.replaceAll("[—–-]", "-").strip();
+        String normalizedExpected = expectedAnswer.replaceAll("[—–-]", "-").strip();
 
-        assertTrue("Текст ответа под индексом " + index + " не совпадает! Ожидалось содержание: " + expectedAnswer,
-                cleanActual.contains(cleanExpected));
-    }
-
-    private void assertTrue(String s, boolean contains) {
-
+        Assert.assertEquals("Текст ответа в FAQ не совпадает!", normalizedExpected, normalizedActual);
     }
 
     @After
@@ -80,4 +68,6 @@ public class FaqTest {
             driver.quit();
         }
     }
+
 }
+
